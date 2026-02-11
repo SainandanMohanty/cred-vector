@@ -21,10 +21,10 @@ For N-PORT holdings classified `ISSUER_TYPE=CORP` and `ASSET_CAT=DBT`:
 |---|---:|
 | N-PORT corporate debt holding rows | 7,107,507 |
 | Rows with a 9-character CUSIP | 6,936,044 |
-| Rows whose CUSIP appears in OSBAP | 5,067,917 (73.1% of valid-CUSIP rows) |
-| Distinct matched CUSIPs | 15,596 |
+| Rows whose CUSIP has an OSBAP spread observation | 5,065,089 (73.0% of valid-CUSIP rows) |
+| Distinct matched CUSIPs | 15,510 |
 
-These are identifier matches across the panels. They are not yet matched bond-month outcomes. The generated counts are in [osbap_pilot_summary.csv](osbap_pilot_summary.csv).
+The script also checks filing timing: 4,598,357 holding rows (13,646 CUSIPs) have at least one nonmissing OSBAP spread dated after the filing. This is a feasibility count, not the number of usable bond-month observations. Exact outcome rows and duplicate/amendment handling still need to be built. The generated counts are in [osbap_pilot_summary.csv](osbap_pilot_summary.csv).
 
 ## What this supports
 
@@ -35,7 +35,8 @@ These are identifier matches across the panels. They are not yet matched bond-mo
 ## What remains unproven
 
 - How many matched holdings have a nonmissing spread in the correct month.
-- Whether holdings were publicly available before each spread observation; use filing dates to prevent look-ahead.
+- The exact first post-filing bond-month spread observation for each holding.
+- Duplicate and amendment handling and issuer-level holdings aggregation.
 - Stable issuer mapping and issuer-level holdings aggregation.
 - Whether public controls are sufficient for a strong comparison with the embedding model.
 

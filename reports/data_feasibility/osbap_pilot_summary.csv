@@ -1,12 +1,12 @@
 metric,value
 osbap_rows,1950002
-osbap_distinct_cusips,55422
-osbap_months,280
+osbap_distinct_cusips_with_spread,53029
 osbap_first_month,2002-08
 osbap_last_month,2025-11
-osbap_rows_with_spread,1882768
 nport_corporate_debt_rows,7107507
 nport_rows_with_9char_cusip,6936044
 nport_distinct_9char_cusips,45039
-nport_rows_matching_osbap_cusip,5067917
-nport_distinct_cusips_matching_osbap,15596
+nport_rows_matching_osbap_cusip,5065089
+nport_distinct_cusips_matching_osbap,15510
+rows_with_nonmissing_spread_after_filing,4598357
+cusips_with_nonmissing_spread_after_filing,13646

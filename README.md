@@ -1,0 +1,24 @@
+# Credit Embeddings
+
+Research pilot on whether institutional corporate-bond holdings add information about credit spreads.
+
+## Current status
+
+The first feasibility check finds substantial CUSIP overlap between SEC Form N-PORT holdings and OSBAP's public monthly bond panel. The next check is whether matched holdings have a nonmissing spread after the holding was filed. No predictive results have been estimated yet.
+
+## Data
+
+- [SEC Form N-PORT data](https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets): fund holdings and filing dates.
+- [OSBAP monthly data](https://openbondassetpricing.com/data/): bond CUSIPs, month-end observations, and credit spreads.
+
+Download and extract N-PORT quarters into `data/nport/<quarter>_nport/`. Place the OSBAP main panel at `data/osbap_main_data_2026/main_panel_2026.parquet`. Raw data is excluded from Git.
+
+## Run the pilot summary
+
+Install `pyarrow` in your Python environment, then run:
+
+```bash
+python scripts/inspect_osbap.py
+```
+
+The script writes aggregate counts to `reports/data_feasibility/osbap_pilot_summary.csv`. See the [feasibility report](reports/data_feasibility/us_data_feasibility.md) for interpretation and limitations.
