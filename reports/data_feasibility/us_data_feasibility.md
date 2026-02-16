@@ -24,7 +24,9 @@ For N-PORT holdings classified `ISSUER_TYPE=CORP` and `ASSET_CAT=DBT`:
 | Rows whose CUSIP has an OSBAP spread observation | 5,065,089 (73.0% of valid-CUSIP rows) |
 | Distinct matched CUSIPs | 15,510 |
 
-The script also checks filing timing: 4,598,357 holding rows (13,646 CUSIPs) have at least one nonmissing OSBAP spread dated after the filing. This is a feasibility count, not the number of usable bond-month observations. Exact outcome rows and duplicate/amendment handling still need to be built. The generated counts are in [osbap_pilot_summary.csv](osbap_pilot_summary.csv).
+The script selects the first nonmissing OSBAP spread month-end strictly after each filing date. This yields 4,598,357 holding rows (66.3% of valid-CUSIP rows) across 13,646 distinct CUSIPs. A 20-row example is written locally to `data/interim/date_aligned_sample.csv` (ignored by Git). These are filing/holding rows, so repeated fund holdings and amendments remain; they are not yet unique bond-month observations.
+
+Generated aggregate counts are in [osbap_pilot_summary.csv](osbap_pilot_summary.csv).
 
 ## What this supports
 
@@ -35,14 +37,14 @@ The script also checks filing timing: 4,598,357 holding rows (13,646 CUSIPs) hav
 ## What remains unproven
 
 - How many matched holdings have a nonmissing spread in the correct month.
-- The exact first post-filing bond-month spread observation for each holding.
-- Duplicate and amendment handling and issuer-level holdings aggregation.
+- Deduplicating amendments and deciding whether to aggregate positions by fund, issuer, and month.
+- Issuer-level holdings aggregation.
 - Stable issuer mapping and issuer-level holdings aggregation.
 - Whether public controls are sufficient for a strong comparison with the embedding model.
 
 ## Next step
 
-Create a small bond-month sample keyed by CUSIP and date, retain only spreads observed after the holdings were filed, and report the surviving rows and coverage. Then decide whether to proceed to modeling.
+The first post-filing spread join is now implemented. Next, inspect repeated accessions and define a deduplication rule, then aggregate fund positions to issuers before deciding whether to proceed to modeling.
 
 ## Reproduce the basic match
 
