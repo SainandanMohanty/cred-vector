@@ -44,7 +44,11 @@ Generated aggregate counts are in [osbap_pilot_summary.csv](osbap_pilot_summary.
 
 ## Next step
 
-The first post-filing spread join is now implemented. Next, inspect repeated accessions and define a deduplication rule, then aggregate fund positions to issuers before deciding whether to proceed to modeling.
+The first post-filing spread join is implemented, but its row counts include amended filings. Across the eight quarters, 98,320 `(SERIES_ID, REPORT_DATE)` groups have a usable series ID; 772 groups have multiple filings (761 have two, 11 have three). Another 5,462 accessions lack a series ID in `FUND_REPORTED_INFO`.
+
+For a point-in-time study, keep the most recently filed version of each series/report-date that was available by the OSBAP outcome date. Do not select the latest amendment globally, because that can use information filed after the outcome. `IS_LAST_FILING` means the fund expects this to be its final N-PORT filing; it is not an amendment marker. Series-missing records need separate review before issuer aggregation.
+
+After applying this as-of deduplication rule, aggregate the reported portfolio percentage by fund series and issuer. Then recheck the sample counts before modeling.
 
 ## Reproduce the basic match
 
