@@ -50,6 +50,20 @@ For a point-in-time study, keep the most recently filed version of each series/r
 
 After applying this as-of deduplication rule, aggregate the reported portfolio percentage by fund series and issuer. Then recheck the sample counts before modeling.
 
+## First issuer-level panel
+
+The pilot builder applies that as-of rule for OSBAP outcome months from 2024-01 through 2025-11. For each outcome month and series, it selects the latest report date with a filing strictly before the outcome date, then sums N-PORT `PERCENTAGE` by six-character issuer CUSIP. OSBAP issuer-month `cs` is the simple mean across bonds with a nonmissing spread.
+
+The resulting local panel has 7,724,290 series-issuer-month rows, 2,421 series, 3,272 issuers, and 23 months. It is saved as `data/interim/issuer_month_panel.csv.gz` and excluded from Git.
+
+This is a usable pilot panel, but not a final research sample: series without `SERIES_ID` are excluded; amendments are selected as-of outcome month; issuer identity uses the six-character CUSIP prefix; and the issuer spread is an unweighted mean across bonds. Review those choices and compare coverage before fitting models.
+
+Build it with:
+
+```bash
+python scripts/build_issuer_panel.py
+```
+
 ## Reproduce the basic match
 
 With `pyarrow` installed in the project environment:
