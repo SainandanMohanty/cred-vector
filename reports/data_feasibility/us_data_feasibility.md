@@ -56,7 +56,11 @@ The pilot builder applies that as-of rule for OSBAP outcome months from 2024-01 
 
 The resulting local panel has 7,724,290 series-issuer-month rows, 2,421 series, 3,272 issuers, and 23 months. It is saved as `data/interim/issuer_month_panel.csv.gz` and excluded from Git.
 
-This is a usable pilot panel, but not a final research sample: series without `SERIES_ID` are excluded; amendments are selected as-of outcome month; issuer identity uses the six-character CUSIP prefix; and the issuer spread is an unweighted mean across bonds. Review those choices and compare coverage before fitting models.
+### Exposure check
+
+The builder now preserves reported `PERCENTAGE` values exactly. It does not recompute outliers. Negative values can represent short positions, and large values can reflect leverage. A September 2024 filing contains percentages later changed by an amendment; the as-of panel uses the original values until that amendment was filed, then uses the amended filing. Flag these records for review rather than silently replacing them.
+
+Other pilot choices: series without `SERIES_ID` are excluded; amendments are selected as-of outcome month; issuer identity uses the six-character CUSIP prefix; and issuer spread is an unweighted mean across bonds. Review flagged source values and compare coverage before fitting models.
 
 Build it with:
 
