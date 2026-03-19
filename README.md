@@ -4,7 +4,7 @@ Research pilot on whether institutional corporate-bond holdings add information 
 
 ## Current status
 
-The first feasibility check finds substantial CUSIP overlap between SEC Form N-PORT holdings and OSBAP's public monthly bond panel. The next check is whether matched holdings have a nonmissing spread after the holding was filed. No predictive results have been estimated yet.
+The pilot finds substantial CUSIP overlap between SEC Form N-PORT holdings and OSBAP's public monthly bond panel. A first small baseline tests whether the number of fund series holding an issuer adds predictive value for its spread.
 
 ## Data
 
@@ -15,10 +15,16 @@ Download and extract N-PORT quarters into `data/nport/<quarter>_nport/`. Place t
 
 ## Run the pilot summary
 
-Install `pyarrow` in your Python environment, then run:
+Install `pyarrow`, `pandas`, and `numpy` in the `cred-vector` environment. Run the data preparation script first:
 
 ```bash
 python scripts/inspect_osbap.py
 ```
 
 The script writes aggregate counts to `reports/data_feasibility/osbap_pilot_summary.csv`. See the [feasibility report](reports/data_feasibility/us_data_feasibility.md) for interpretation and limitations.
+
+Then open and run the baseline notebook:
+
+[`notebooks/01_ownership_baseline.ipynb`](notebooks/01_ownership_baseline.ipynb)
+
+It compares a time-only regression with a time-plus-fund-count regression using a chronological holdout.

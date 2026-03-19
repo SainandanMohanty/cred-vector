@@ -62,6 +62,12 @@ The builder now preserves reported `PERCENTAGE` values exactly. It does not reco
 
 Other pilot choices: series without `SERIES_ID` are excluded; amendments are selected as-of outcome month; issuer identity uses the six-character CUSIP prefix; and issuer spread is an unweighted mean across bonds. Review flagged source values and compare coverage before fitting models.
 
+## First baseline
+
+A simple OLS baseline compares a time trend with a time trend plus log fund-series count. It trains on 2024-01–2025-06 and tests on 2025-07–2025-11 (45,366 training and 12,528 test issuer-month rows). The ownership-count feature did not improve the holdout results: RMSE was 0.018419 for time-only and 0.018429 with fund count; OOS R² versus the training-mean benchmark was 0.0120 and 0.0109, respectively.
+
+This is an initial benchmark, not evidence that embeddings cannot help. It uses only one ownership feature, no issuer or bond controls, and a short test window. Results are in [baseline_summary.csv](results/baseline_summary.csv). The analysis is in [01_ownership_baseline.ipynb](../../notebooks/01_ownership_baseline.ipynb).
+
 Build it with:
 
 ```bash
