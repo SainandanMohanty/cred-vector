@@ -68,6 +68,10 @@ A simple OLS baseline compares a time trend with a time trend plus log fund-seri
 
 This is an initial benchmark, not evidence that embeddings cannot help. It uses only one ownership feature, no issuer or bond controls, and a short test window. Results are in [baseline_summary.csv](results/baseline_summary.csv). The analysis is in [01_ownership_baseline.ipynb](../../notebooks/01_ownership_baseline.ipynb).
 
+## Holdings matrix diagnostic
+
+The matched as-of panel contains 7,724,290 observed fund-series/issuer/month pairs across 23 months. The possible cross-product is 122,817,400 pairs, so observed density is 6.29%. Monthly coverage averages 2,117 fund series and 2,517 issuers. This is sparse but usable for a PCA pilot; absent pairs should be represented as zero only after confirming the panel universe and coverage rules. See [02_holdings_matrix_diagnostic.ipynb](../../notebooks/02_holdings_matrix_diagnostic.ipynb).
+
 Build it with:
 
 ```bash

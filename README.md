@@ -23,8 +23,8 @@ python scripts/inspect_osbap.py
 
 The script writes aggregate counts to `reports/data_feasibility/osbap_pilot_summary.csv`. See the [feasibility report](reports/data_feasibility/us_data_feasibility.md) for interpretation and limitations.
 
-Then open and run the baseline notebook:
+Then open and run the notebooks in order:
 
-[`notebooks/01_ownership_baseline.ipynb`](notebooks/01_ownership_baseline.ipynb)
+- [`01_ownership_baseline.ipynb`](notebooks/01_ownership_baseline.ipynb): compare the simple ownership baseline with a time-only regression.
+- [`02_holdings_matrix_diagnostic.ipynb`](notebooks/02_holdings_matrix_diagnostic.ipynb): inspect monthly fund-by-issuer coverage and sparsity.
 
-It compares a time-only regression with a time-plus-fund-count regression using a chronological holdout.
