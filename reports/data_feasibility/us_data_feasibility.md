@@ -80,7 +80,14 @@ python scripts/build_issuer_panel.py
 
 ## PCA pilot
 
-The November 2025 cross-section has 2,313 fund series and 2,457 issuers. Ten PCA components explain 32.6% of holdings-matrix variance. In five-fold cross-validation, ridge on the ten PCA scores has RMSE 0.01835 and CV R² 0.0831; the log fund-count model has RMSE 0.01918 and CV R² −0.0015. This is an encouraging one-month exploratory result, not a time-series out-of-sample result. See [03_pca_embedding_pilot.ipynb](../../notebooks/03_pca_embedding_pilot.ipynb).
+The monthly pilot now runs on all 23 months. Average cross-sectional five-fold results are:
+
+| Features | Mean RMSE | Mean MAE | Mean CV R² |
+|---|---:|---:|---:|
+| Log fund count | 0.01975 | 0.01231 | 0.0005 |
+| Ten PCA components | 0.01889 | 0.01103 | 0.0873 |
+
+The PCA model performs better in this pilot. These are cross-sectional folds within each month, with PCA fit on that month's holdings matrix before the folds, so they are not future-month forecasts. Treat this as an explanatory result, not a final predictive claim. See [03_pca_embedding_pilot.ipynb](../../notebooks/03_pca_embedding_pilot.ipynb).
 
 ## Reproduce the basic match
 
