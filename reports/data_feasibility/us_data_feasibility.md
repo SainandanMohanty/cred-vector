@@ -82,12 +82,14 @@ python scripts/build_issuer_panel.py
 
 The monthly pilot now runs on all 23 months. Average cross-sectional five-fold results are:
 
-| Features | Mean RMSE | Mean MAE | Mean CV R² |
-|---|---:|---:|---:|
-| Log fund count | 0.01975 | 0.01231 | 0.0005 |
-| Ten PCA components | 0.01889 | 0.01103 | 0.0873 |
+| Sensitivity | Features | Mean RMSE | Mean MAE | Mean CV R² |
+|---|---|---:|---:|---:|
+| As filed | Log fund count | 0.01975 | 0.01231 | 0.0005 |
+| As filed | Ten PCA components | 0.01889 | 0.01103 | 0.0873 |
+| Exclude three confirmed bad positions | Log fund count | 0.01975 | 0.01231 | 0.0005 |
+| Exclude three confirmed bad positions | Ten PCA components | 0.01890 | 0.01103 | 0.0871 |
 
-The PCA model performs better in this pilot. These are cross-sectional folds within each month, with PCA fit on that month's holdings matrix before the folds, so they are not future-month forecasts. Treat this as an explanatory result, not a final predictive claim. See [03_pca_embedding_pilot.ipynb](../../notebooks/03_pca_embedding_pilot.ipynb).
+The PCA result is nearly unchanged when the three confirmed erroneous issuer positions are set to zero in the three affected pre-amendment months. This sensitivity check does not alter the main as-filed panel. These are cross-sectional folds within each month, with PCA fit on that month's holdings matrix before the folds, so they are not future-month forecasts. Treat this as an explanatory result, not a final predictive claim. See [03_pca_embedding_pilot.ipynb](../../notebooks/03_pca_embedding_pilot.ipynb).
 
 ## Reproduce the basic match
 

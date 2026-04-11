@@ -2,6 +2,7 @@
 
 import csv
 import gzip
+import argparse
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -19,6 +20,12 @@ def parse_date(value):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--exclude-pair", action="append", default=[], metavar="ACCESSION:CUSIP")
+    parser.add_argument("--out", type=Path, default=OUT)
+    args = parser.parse_args()
+    excluded = {tuple(value.split(":", 1)) for value in args.exclude_pair}
+
     panel = pq.read_table(OSBAP, columns=["date", "cs", "issuer_cusip"]).to_pydict()
     spreads = defaultdict(list)
     months = sorted({str(d)[:10] for d in panel["date"] if d and str(d)[:4] in {"2024", "2025"}})
@@ -74,6 +81,8 @@ def main():
                 cusip = row.get("ISSUER_CUSIP", "").strip()
                 if len(cusip) != 9 or accession not in outcomes_by_accession:
                     continue
+                if (accession, cusip) in excluded:
+                    continue
                 try:
                     percentage = float(row.get("PERCENTAGE", ""))
                 except ValueError:
@@ -82,8 +91,8 @@ def main():
                 for month, series in outcomes_by_accession[accession]:
                     exposures[(month, series, issuer)] += percentage
 
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(OUT, "wt", newline="", encoding="utf-8") as stream:
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(args.out, "wt", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
         writer.writerow(["date", "series_id", "issuer_cusip", "portfolio_percentage", "mean_cs", "bond_count"])
         for (month, series, issuer), percentage in sorted(exposures.items()):
@@ -93,7 +102,7 @@ def main():
                     month, series, issuer, percentage,
                     sum(bond_spreads) / len(bond_spreads), len(bond_spreads),
                 ])
-    print(f"Wrote {OUT}")
+    print(f"Wrote {args.out}")
 
 
 if __name__ == "__main__":
