@@ -91,6 +91,10 @@ The monthly pilot now runs on all 23 months. Average cross-sectional five-fold r
 
 The PCA result is nearly unchanged when the three confirmed erroneous issuer positions are set to zero in the three affected pre-amendment months. This sensitivity check does not alter the main as-filed panel. These are cross-sectional folds within each month, with PCA fit on that month's holdings matrix before the folds, so they are not future-month forecasts. Treat this as an explanatory result, not a final predictive claim. See [03_pca_embedding_pilot.ipynb](../../notebooks/03_pca_embedding_pilot.ipynb).
 
+## PCA with conventional controls
+
+Across the same 23 monthly cross-sections, controls for maturity, duration, log market value, and investment-grade share produce mean CV R² of 0.3825. Adding ten PCA components raises it modestly to 0.3870; mean RMSE changes from 0.01560 to 0.01554. This is a small incremental improvement under the current cross-sectional validation design. See [04_pca_with_controls.ipynb](../../notebooks/04_pca_with_controls.ipynb).
+
 ## Reproduce the basic match
 
 With `pyarrow` installed in the project environment:
