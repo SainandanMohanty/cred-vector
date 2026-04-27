@@ -28,5 +28,5 @@ Then open and run the notebooks in order:
 - [`01_ownership_baseline.ipynb`](notebooks/01_ownership_baseline.ipynb): compare the simple ownership baseline with a time-only regression.
 - [`02_holdings_matrix_diagnostic.ipynb`](notebooks/02_holdings_matrix_diagnostic.ipynb): inspect monthly fund-by-issuer coverage and sparsity.
 - [`03_pca_embedding_pilot.ipynb`](notebooks/03_pca_embedding_pilot.ipynb): compare ten PCA components with the fund-count baseline across all 23 months.
-- [`04_pca_with_controls.ipynb`](notebooks/04_pca_with_controls.ipynb): test whether PCA adds to maturity, duration, market-value, and rating controls.
+- [`04_pca_with_controls.ipynb`](notebooks/04_pca_with_controls.ipynb): compare bond-level spread models with conventional controls and issuer PCA scores, using issuer-grouped folds.
 

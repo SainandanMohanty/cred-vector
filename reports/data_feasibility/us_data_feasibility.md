@@ -91,9 +91,11 @@ The monthly pilot now runs on all 23 months. Average cross-sectional five-fold r
 
 The PCA result is nearly unchanged when the three confirmed erroneous issuer positions are set to zero in the three affected pre-amendment months. This sensitivity check does not alter the main as-filed panel. These are cross-sectional folds within each month, with PCA fit on that month's holdings matrix before the folds, so they are not future-month forecasts. Treat this as an explanatory result, not a final predictive claim. See [03_pca_embedding_pilot.ipynb](../../notebooks/03_pca_embedding_pilot.ipynb).
 
-## PCA with conventional controls
+## Bond-level PCA comparison
 
-Across the same 23 monthly cross-sections, controls for maturity, duration, log market value, and investment-grade share produce mean CV R² of 0.3825. Adding ten PCA components raises it modestly to 0.3870; mean RMSE changes from 0.01560 to 0.01554. This is a small incremental improvement under the current cross-sectional validation design. See [04_pca_with_controls.ipynb](../../notebooks/04_pca_with_controls.ipynb).
+The bond-level comparison uses OSBAP bond-month spread `cs` as the outcome and maturity, duration, log market value, and an investment-grade indicator as controls. Each bond receives its issuer's ten PCA scores for that month. Five-fold cross-validation keeps all bonds for an issuer in the same fold. Across 23 monthly cross-sections, mean CV R² is 0.3984 for controls alone and 0.3925 after adding PCA. Mean RMSE is 0.01108 and 0.01114, respectively; mean MAE changes from 0.00532 to 0.00527. PCA therefore does not improve the overall bond-level fit in this comparison. The earlier issuer-level result was a different aggregation and should not be read as this bond-level result.
+
+This remains a within-month cross-sectional comparison, not a future-month forecast. PCA is estimated on each month's full issuer holdings matrix before the supervised folds; although PCA does not use spreads, the embeddings are not estimated within each fold. See [04_pca_with_controls.ipynb](../../notebooks/04_pca_with_controls.ipynb).
 
 ## Reproduce the basic match
 
