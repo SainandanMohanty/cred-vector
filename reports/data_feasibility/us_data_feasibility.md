@@ -97,6 +97,24 @@ The bond-level comparison uses OSBAP bond-month spread `cs` as the outcome and m
 
 This remains a within-month cross-sectional comparison, not a future-month forecast. PCA is estimated on each month's full issuer holdings matrix before the supervised folds; although PCA does not use spreads, the embeddings are not estimated within each fold. See [04_pca_with_controls.ipynb](../../notebooks/04_pca_with_controls.ipynb).
 
+## Time-based holdouts
+
+Notebook 04 also evaluates three chronological test windows. Each split fits one PCA basis on training-period holdings and projects test-period issuer holdings into that fixed basis. Test results are pooled across each window.
+
+| Training through | Test months | Model | Test bond-months | RMSE | MAE | OOS R² |
+|---|---|---|---:|---:|---:|---:|
+| 2024-12 | 2025-01–03 | Controls | 31,612 | 0.00916 | 0.00498 | 0.4317 |
+| 2024-12 | 2025-01–03 | Controls + fund count | 31,612 | 0.00914 | 0.00499 | 0.4347 |
+| 2024-12 | 2025-01–03 | Controls + PCA | 31,612 | 0.00907 | 0.00487 | 0.4436 |
+| 2025-03 | 2025-04–06 | Controls | 32,278 | 0.01136 | 0.00557 | 0.4103 |
+| 2025-03 | 2025-04–06 | Controls + fund count | 32,278 | 0.01135 | 0.00559 | 0.4115 |
+| 2025-03 | 2025-04–06 | Controls + PCA | 32,278 | 0.01127 | 0.00543 | 0.4205 |
+| 2025-06 | 2025-07–11 | Controls | 53,567 | 0.00991 | 0.00537 | 0.4145 |
+| 2025-06 | 2025-07–11 | Controls + fund count | 53,567 | 0.00987 | 0.00534 | 0.4183 |
+| 2025-06 | 2025-07–11 | Controls + PCA | 53,567 | 0.00983 | 0.00526 | 0.4230 |
+
+PCA has the highest OOS R² and lowest RMSE in all three windows, and also the lowest MAE in all three. This is encouraging pilot evidence, not a final claim: the windows come from the same 23-month sample, and the control model uses the same fixed RidgeCV procedure. The analysis is in [04_pca_with_controls.ipynb](../../notebooks/04_pca_with_controls.ipynb).
+
 ## Reproduce the basic match
 
 With `pyarrow` installed in the project environment:
