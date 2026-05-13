@@ -93,25 +93,25 @@ The PCA result is nearly unchanged when the three confirmed erroneous issuer pos
 
 ## Bond-level PCA comparison
 
-The bond-level comparison uses OSBAP bond-month spread `cs` as the outcome and maturity, duration, log market value, and an investment-grade indicator as controls. Each bond receives its issuer's ten PCA scores for that month. Five-fold cross-validation keeps all bonds for an issuer in the same fold. Across 23 monthly cross-sections, mean CV R² is 0.3984 for controls alone and 0.3925 after adding PCA. Mean RMSE is 0.01108 and 0.01114, respectively; mean MAE changes from 0.00532 to 0.00527. PCA therefore does not improve the overall bond-level fit in this comparison. The earlier issuer-level result was a different aggregation and should not be read as this bond-level result.
+The bond-level comparison uses OSBAP bond-month spread `cs` as the outcome. Controls include maturity, duration, log market value, the public investment-grade flag, convexity, and the callable indicator. Each bond receives its issuer's ten PCA scores for that month. Five-fold cross-validation keeps all bonds for an issuer in the same fold. Across 23 monthly cross-sections, mean CV R² is 0.4052 for controls alone and 0.3969 after adding PCA. Mean RMSE is 0.01102 and 0.01110, respectively; mean MAE is 0.00513 and 0.00513. PCA does not improve average monthly cross-validation fit under this specification.
 
 This remains a within-month cross-sectional comparison, not a future-month forecast. PCA is estimated on each month's full issuer holdings matrix before the supervised folds; although PCA does not use spreads, the embeddings are not estimated within each fold. See [04_pca_with_controls.ipynb](../../notebooks/04_pca_with_controls.ipynb).
 
 ## Time-based holdouts
 
-Notebook 04 also evaluates three chronological test windows. Each split fits one PCA basis on training-period holdings and projects test-period issuer holdings into that fixed basis. Test results are pooled across each window.
+Notebook 04 also evaluates three chronological test windows. Each split fits one PCA basis on training-period holdings and projects test-period issuer holdings into that fixed basis. Test results are pooled across each window. All models use the same expanded bond controls listed above.
 
 | Training through | Test months | Model | Test bond-months | RMSE | MAE | OOS R² |
 |---|---|---|---:|---:|---:|---:|
-| 2024-12 | 2025-01–03 | Controls | 31,612 | 0.00916 | 0.00498 | 0.4317 |
-| 2024-12 | 2025-01–03 | Controls + fund count | 31,612 | 0.00914 | 0.00499 | 0.4347 |
-| 2024-12 | 2025-01–03 | Controls + PCA | 31,612 | 0.00907 | 0.00487 | 0.4436 |
-| 2025-03 | 2025-04–06 | Controls | 32,278 | 0.01136 | 0.00557 | 0.4103 |
-| 2025-03 | 2025-04–06 | Controls + fund count | 32,278 | 0.01135 | 0.00559 | 0.4115 |
-| 2025-03 | 2025-04–06 | Controls + PCA | 32,278 | 0.01127 | 0.00543 | 0.4205 |
-| 2025-06 | 2025-07–11 | Controls | 53,567 | 0.00991 | 0.00537 | 0.4145 |
-| 2025-06 | 2025-07–11 | Controls + fund count | 53,567 | 0.00987 | 0.00534 | 0.4183 |
-| 2025-06 | 2025-07–11 | Controls + PCA | 53,567 | 0.00983 | 0.00526 | 0.4230 |
+| 2024-12 | 2025-01–03 | Controls | 31,612 | 0.00910 | 0.00482 | 0.4391 |
+| 2024-12 | 2025-01–03 | Controls + fund count | 31,612 | 0.00908 | 0.00483 | 0.4420 |
+| 2024-12 | 2025-01–03 | Controls + PCA | 31,612 | 0.00902 | 0.00473 | 0.4489 |
+| 2025-03 | 2025-04–06 | Controls | 32,278 | 0.01132 | 0.00539 | 0.4150 |
+| 2025-03 | 2025-04–06 | Controls + fund count | 32,278 | 0.01131 | 0.00542 | 0.4163 |
+| 2025-03 | 2025-04–06 | Controls + PCA | 32,278 | 0.01123 | 0.00528 | 0.4237 |
+| 2025-06 | 2025-07–11 | Controls | 53,567 | 0.00985 | 0.00522 | 0.4214 |
+| 2025-06 | 2025-07–11 | Controls + fund count | 53,567 | 0.00982 | 0.00519 | 0.4250 |
+| 2025-06 | 2025-07–11 | Controls + PCA | 53,567 | 0.00979 | 0.00514 | 0.4284 |
 
 PCA has the highest OOS R² and lowest RMSE in all three windows, and also the lowest MAE in all three. This is encouraging pilot evidence, not a final claim: the windows come from the same 23-month sample, and the control model uses the same fixed RidgeCV procedure. The analysis is in [04_pca_with_controls.ipynb](../../notebooks/04_pca_with_controls.ipynb).
 
