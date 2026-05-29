@@ -93,27 +93,33 @@ The PCA result is nearly unchanged when the three confirmed erroneous issuer pos
 
 ## Bond-level PCA comparison
 
-The bond-level comparison uses OSBAP bond-month spread `cs` as the outcome. Controls include maturity, duration, log market value, the public investment-grade flag, convexity, and the callable indicator. Each bond receives its issuer's ten PCA scores for that month. Five-fold cross-validation keeps all bonds for an issuer in the same fold. Across 23 monthly cross-sections, mean CV R² is 0.4052 for controls alone and 0.3969 after adding PCA. Mean RMSE is 0.01102 and 0.01110, respectively; mean MAE is 0.00513 and 0.00513. PCA does not improve average monthly cross-validation fit under this specification.
+The bond-level comparison uses OSBAP bond-month spread `cs` as the outcome. Controls include maturity, duration, log market value, the public investment-grade flag, convexity, and the callable indicator. Five-fold cross-validation keeps all bonds for an issuer in the same fold. With ten PCA scores, mean CV R² is 0.4052 for controls alone and 0.3969 after adding PCA. With 64 scores, mean CV R² is 0.3828, below both controls alone and a 64-feature random placebo (0.3852). The ten-score model also has lower mean RMSE than the 64-score model (0.01110 versus 0.01122). PCA therefore does not improve this monthly cross-validation benchmark.
 
 This remains a within-month cross-sectional comparison, not a future-month forecast. PCA is estimated on each month's full issuer holdings matrix before the supervised folds; although PCA does not use spreads, the embeddings are not estimated within each fold. See [04_pca_with_controls.ipynb](../../notebooks/04_pca_with_controls.ipynb).
 
 ## Time-based holdouts
 
-Notebook 04 also evaluates three chronological test windows. Each split fits one PCA basis on training-period holdings and projects test-period issuer holdings into that fixed basis. Test results are pooled across each window. All models use the same expanded bond controls listed above.
+Notebook 04 also evaluates three chronological test windows. Each split fits one PCA basis on training-period holdings and projects test-period issuer holdings into that fixed basis. It compares controls, fund count, ten PCA scores, 64 PCA scores, and a 64-feature random placebo. Test results are pooled across each window. All models use the same expanded bond controls listed above.
 
 | Training through | Test months | Model | Test bond-months | RMSE | MAE | OOS R² |
 |---|---|---|---:|---:|---:|---:|
 | 2024-12 | 2025-01–03 | Controls | 31,612 | 0.00910 | 0.00482 | 0.4391 |
 | 2024-12 | 2025-01–03 | Controls + fund count | 31,612 | 0.00908 | 0.00483 | 0.4420 |
-| 2024-12 | 2025-01–03 | Controls + PCA | 31,612 | 0.00902 | 0.00473 | 0.4489 |
+| 2024-12 | 2025-01–03 | Controls + 10 PCA | 31,612 | 0.00902 | 0.00473 | 0.4489 |
+| 2024-12 | 2025-01–03 | Controls + 64 PCA | 31,612 | 0.00825 | 0.00453 | 0.5390 |
+| 2024-12 | 2025-01–03 | Controls + random 64 | 31,612 | 0.00912 | 0.00486 | 0.4371 |
 | 2025-03 | 2025-04–06 | Controls | 32,278 | 0.01132 | 0.00539 | 0.4150 |
 | 2025-03 | 2025-04–06 | Controls + fund count | 32,278 | 0.01131 | 0.00542 | 0.4163 |
-| 2025-03 | 2025-04–06 | Controls + PCA | 32,278 | 0.01123 | 0.00528 | 0.4237 |
+| 2025-03 | 2025-04–06 | Controls + 10 PCA | 32,278 | 0.01123 | 0.00528 | 0.4237 |
+| 2025-03 | 2025-04–06 | Controls + 64 PCA | 32,278 | 0.01032 | 0.00497 | 0.5140 |
+| 2025-03 | 2025-04–06 | Controls + random 64 | 32,278 | 0.01133 | 0.00542 | 0.4140 |
 | 2025-06 | 2025-07–11 | Controls | 53,567 | 0.00985 | 0.00522 | 0.4214 |
 | 2025-06 | 2025-07–11 | Controls + fund count | 53,567 | 0.00982 | 0.00519 | 0.4250 |
-| 2025-06 | 2025-07–11 | Controls + PCA | 53,567 | 0.00979 | 0.00514 | 0.4284 |
+| 2025-06 | 2025-07–11 | Controls + 10 PCA | 53,567 | 0.00979 | 0.00514 | 0.4284 |
+| 2025-06 | 2025-07–11 | Controls + 64 PCA | 53,567 | 0.00897 | 0.00481 | 0.5203 |
+| 2025-06 | 2025-07–11 | Controls + random 64 | 53,567 | 0.00985 | 0.00523 | 0.4206 |
 
-PCA has the highest OOS R² and lowest RMSE in all three windows, and also the lowest MAE in all three. This is encouraging pilot evidence, not a final claim: the windows come from the same 23-month sample, and the control model uses the same fixed RidgeCV procedure. The analysis is in [04_pca_with_controls.ipynb](../../notebooks/04_pca_with_controls.ipynb).
+The 64-component model beats the 10-component model and random placebo in all three chronological windows. However, the monthly grouped CV result is weaker and slightly worse than the placebo. These validation designs differ: CV fits PCA separately within each month, while each time split fits PCA once on stacked training-period issuer-month rows and projects the test period into that fixed basis. Treat the chronological result as promising but sensitive to the embedding construction and validation design, not as a settled general result. The analysis is in [04_pca_with_controls.ipynb](../../notebooks/04_pca_with_controls.ipynb).
 
 ## Reproduce the basic match
 
