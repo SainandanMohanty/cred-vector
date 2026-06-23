@@ -2,59 +2,26 @@
 
 ## Decision
 
-**Proceed with a small pilot.** The public data has a promising bond identifier overlap, but the usable point-in-time sample has not been measured. Do not treat the current counts as model results.
+**The extended public data supports continued model development.** The point-in-time panel now covers 71 months from January 2020 through November 2025. The PCA findings are mixed across validation designs and remain provisional.
 
 ## Sources checked
 
 | Source | What it provides | Pilot coverage |
 |---|---|---|
-| [SEC Form N-PORT](https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets) | Fund holdings, report dates, filing dates, CUSIPs | Eight extracted quarters: 2024 Q1–2025 Q4 |
+| [SEC Form N-PORT](https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets) | Fund holdings, report dates, filing dates, CUSIPs | 25 consecutive extracted quarters: 2019 Q4–2025 Q4 |
 | [OSBAP monthly panel](https://openbondassetpricing.com/data/) | Bond CUSIP, month-end date, credit spread `cs` | 2002-08 through 2025-11; 1,950,002 bond-months |
 
 OSBAP defines `cs` as yield minus the maturity-matched Treasury yield. Its public release omits some licensed issuer and rating fields.
 
-## What matched
+## Panel construction
 
-For N-PORT holdings classified `ISSUER_TYPE=CORP` and `ASSET_CAT=DBT`:
+The panel uses corporate debt holdings with a valid nine-character issuer CUSIP, maps holdings to the six-character issuer prefix, and joins the next available OSBAP issuer-month spread after each filing date. Amendments are selected as of each outcome month. The panel and notebooks below report the usable counts after applying this rule.
 
-| Measure | Count |
-|---|---:|
-| N-PORT corporate debt holding rows | 7,107,507 |
-| Rows with a 9-character CUSIP | 6,936,044 |
-| Rows whose CUSIP has an OSBAP spread observation | 5,065,089 (73.0% of valid-CUSIP rows) |
-| Distinct matched CUSIPs | 15,510 |
+## Expanded issuer-level panel
 
-The script selects the first nonmissing OSBAP spread month-end strictly after each filing date. This yields 4,598,357 holding rows (66.3% of valid-CUSIP rows) across 13,646 distinct CUSIPs. A 20-row example is written locally to `data/interim/date_aligned_sample.csv` (ignored by Git). These are filing/holding rows, so repeated fund holdings and amendments remain; they are not yet unique bond-month observations.
+The builder applies that as-of rule for OSBAP outcome months from 2020-01 through 2025-11. For each outcome month and series, it selects the latest report date with a filing strictly before the outcome date, then sums N-PORT `PERCENTAGE` by six-character issuer CUSIP. OSBAP issuer-month `cs` is the simple mean across bonds with a nonmissing spread.
 
-Generated aggregate counts are in [osbap_pilot_summary.csv](osbap_pilot_summary.csv).
-
-## What this supports
-
-- Testing a CUSIP and date join on a small sample.
-- Describing holdings and spreads for matched bonds.
-- Building baseline spread models if the date-aligned sample is adequate.
-
-## What remains unproven
-
-- How many matched holdings have a nonmissing spread in the correct month.
-- Deduplicating amendments and deciding whether to aggregate positions by fund, issuer, and month.
-- Issuer-level holdings aggregation.
-- Stable issuer mapping and issuer-level holdings aggregation.
-- Whether public controls are sufficient for a strong comparison with the embedding model.
-
-## Next step
-
-The first post-filing spread join is implemented, but its row counts include amended filings. Across the eight quarters, 98,320 `(SERIES_ID, REPORT_DATE)` groups have a usable series ID; 772 groups have multiple filings (761 have two, 11 have three). Another 5,462 accessions lack a series ID in `FUND_REPORTED_INFO`.
-
-For a point-in-time study, keep the most recently filed version of each series/report-date that was available by the OSBAP outcome date. Do not select the latest amendment globally, because that can use information filed after the outcome. `IS_LAST_FILING` means the fund expects this to be its final N-PORT filing; it is not an amendment marker. Series-missing records need separate review before issuer aggregation.
-
-After applying this as-of deduplication rule, aggregate the reported portfolio percentage by fund series and issuer. Then recheck the sample counts before modeling.
-
-## First issuer-level panel
-
-The pilot builder applies that as-of rule for OSBAP outcome months from 2024-01 through 2025-11. For each outcome month and series, it selects the latest report date with a filing strictly before the outcome date, then sums N-PORT `PERCENTAGE` by six-character issuer CUSIP. OSBAP issuer-month `cs` is the simple mean across bonds with a nonmissing spread.
-
-The resulting local panel has 7,724,290 series-issuer-month rows, 2,421 series, 3,272 issuers, and 23 months. It is saved as `data/interim/issuer_month_panel.csv.gz` and excluded from Git.
+The resulting local panel has 25,162,240 series-issuer-month rows across 71 months, with 3,147 distinct series and 4,249 distinct issuers. It is saved as `data/interim/issuer_month_panel.csv.gz` and excluded from Git.
 
 ### Exposure check
 
@@ -64,13 +31,13 @@ Other pilot choices: series without `SERIES_ID` are excluded; amendments are sel
 
 ## First baseline
 
-A simple OLS baseline compares a time trend with a time trend plus log fund-series count. It trains on 2024-01–2025-06 and tests on 2025-07–2025-11 (45,366 training and 12,528 test issuer-month rows). The ownership-count feature did not improve the holdout results: RMSE was 0.018419 for time-only and 0.018429 with fund count; OOS R² versus the training-mean benchmark was 0.0120 and 0.0109, respectively.
+A simple OLS baseline compares a time trend with a time trend plus log fund-series count. It trains on 2020-01–2025-06 (161,442 issuer-month rows) and tests on 2025-07–2025-11 (12,584 rows). The ownership-count feature did not improve the holdout: RMSE was 0.018638 for time-only and 0.018814 with fund count; OOS R² versus the training-mean benchmark was 0.2266 and 0.2119, respectively.
 
 This is an initial benchmark, not evidence that embeddings cannot help. It uses only one ownership feature, no issuer or bond controls, and a short test window. Results are in [baseline_summary.csv](results/baseline_summary.csv). The analysis is in [01_ownership_baseline.ipynb](../../notebooks/01_ownership_baseline.ipynb).
 
 ## Holdings matrix diagnostic
 
-The matched as-of panel contains 7,724,290 observed fund-series/issuer/month pairs across 23 months. The possible cross-product is 122,817,400 pairs, so observed density is 6.29%. Monthly coverage averages 2,117 fund series and 2,517 issuers. This is sparse but usable for a PCA pilot; absent pairs should be represented as zero only after confirming the panel universe and coverage rules. See [02_holdings_matrix_diagnostic.ipynb](../../notebooks/02_holdings_matrix_diagnostic.ipynb).
+The matched as-of panel contains 25,162,240 observed fund-series/issuer/month pairs. The possible monthly fund-by-issuer cross-product is 431,482,500 pairs, so observed density is 5.83%. Monthly coverage averages 2,474 fund series and 2,451 issuers. This is sparse but usable for PCA; absent pairs are represented as zero within each monthly matrix. See [02_holdings_matrix_diagnostic.ipynb](../../notebooks/02_holdings_matrix_diagnostic.ipynb).
 
 Build it with:
 
@@ -80,46 +47,44 @@ python scripts/build_issuer_panel.py
 
 ## PCA pilot
 
-The monthly pilot now runs on all 23 months. Average cross-sectional five-fold results are:
+The monthly pilot now runs across all 71 months, using up to ten PCA components where the monthly issuer and fund counts allow. Mean five-fold cross-sectional results are:
 
-| Sensitivity | Features | Mean RMSE | Mean MAE | Mean CV R² |
+| Variant | Features | Mean RMSE | Mean MAE | Mean CV R² |
 |---|---|---:|---:|---:|
-| As filed | Log fund count | 0.01975 | 0.01231 | 0.0005 |
-| As filed | Ten PCA components | 0.01889 | 0.01103 | 0.0873 |
-| Exclude three confirmed bad positions | Log fund count | 0.01975 | 0.01231 | 0.0005 |
-| Exclude three confirmed bad positions | Ten PCA components | 0.01890 | 0.01103 | 0.0871 |
+| As filed | Log fund count | 0.02964 | 0.01849 | 0.0065 |
+| As filed | Up to ten PCA components | 0.02871 | 0.01701 | 0.0842 |
+| Exclude three confirmed bad positions | Log fund count | 0.02964 | 0.01849 | 0.0065 |
+| Exclude three confirmed bad positions | Up to ten PCA components | 0.02871 | 0.01701 | 0.0842 |
 
-The PCA result is nearly unchanged when the three confirmed erroneous issuer positions are set to zero in the three affected pre-amendment months. This sensitivity check does not alter the main as-filed panel. These are cross-sectional folds within each month, with PCA fit on that month's holdings matrix before the folds, so they are not future-month forecasts. Treat this as an explanatory result, not a final predictive claim. See [03_pca_embedding_pilot.ipynb](../../notebooks/03_pca_embedding_pilot.ipynb).
+PCA improves this within-month fit over fund count, and excluding the three confirmed erroneous issuer positions has almost no effect. PCA is estimated on each month’s full holdings matrix before the supervised folds, so this is not a future-month forecast. See [03_pca_embedding_pilot.ipynb](../../notebooks/03_pca_embedding_pilot.ipynb).
 
 ## Bond-level PCA comparison
 
-The bond-level comparison uses OSBAP bond-month spread `cs` as the outcome. Controls include maturity, duration, log market value, the public investment-grade flag, convexity, and the callable indicator. Five-fold cross-validation keeps all bonds for an issuer in the same fold. With ten PCA scores, mean CV R² is 0.4052 for controls alone and 0.3969 after adding PCA. With 64 scores, mean CV R² is 0.3828, below both controls alone and a 64-feature random placebo (0.3852). The ten-score model also has lower mean RMSE than the 64-score model (0.01110 versus 0.01122). PCA therefore does not improve this monthly cross-validation benchmark.
-
-This remains a within-month cross-sectional comparison, not a future-month forecast. PCA is estimated on each month's full issuer holdings matrix before the supervised folds; although PCA does not use spreads, the embeddings are not estimated within each fold. See [04_pca_with_controls.ipynb](../../notebooks/04_pca_with_controls.ipynb).
+The bond-level comparison uses OSBAP bond-month spread `cs` as the outcome and controls for maturity, duration, log market value, the public investment-grade flag, convexity, and the callable indicator. Five-fold cross-validation keeps all bonds for an issuer in the same fold. Across the 71 months, mean CV R² is 0.4441 for controls alone, 0.3975 after adding up to 64 PCA scores, and 0.4236 for a 64-feature random placebo. PCA does not improve this within-month grouped CV benchmark. PCA is fit on each month’s full issuer holdings matrix before the supervised folds, so this is not future-month prediction.
 
 ## Time-based holdouts
 
-Notebook 04 also evaluates three chronological test windows. Each split fits one PCA basis on training-period holdings and projects test-period issuer holdings into that fixed basis. It compares controls, fund count, ten PCA scores, 64 PCA scores, and a 64-feature random placebo. Test results are pooled across each window. All models use the same expanded bond controls listed above.
+Each chronological split fits one PCA basis on training-period holdings and projects test-period issuer holdings into that fixed basis. It compares controls, fund count, ten PCA scores, 64 PCA scores, and a 64-feature random placebo. The longer training period changes the results materially from the earlier two-year pilot:
 
 | Training through | Test months | Model | Test bond-months | RMSE | MAE | OOS R² |
 |---|---|---|---:|---:|---:|---:|
-| 2024-12 | 2025-01–03 | Controls | 31,612 | 0.00910 | 0.00482 | 0.4391 |
-| 2024-12 | 2025-01–03 | Controls + fund count | 31,612 | 0.00908 | 0.00483 | 0.4420 |
-| 2024-12 | 2025-01–03 | Controls + 10 PCA | 31,612 | 0.00902 | 0.00473 | 0.4489 |
-| 2024-12 | 2025-01–03 | Controls + 64 PCA | 31,612 | 0.00825 | 0.00453 | 0.5390 |
-| 2024-12 | 2025-01–03 | Controls + random 64 | 31,612 | 0.00912 | 0.00486 | 0.4371 |
-| 2025-03 | 2025-04–06 | Controls | 32,278 | 0.01132 | 0.00539 | 0.4150 |
-| 2025-03 | 2025-04–06 | Controls + fund count | 32,278 | 0.01131 | 0.00542 | 0.4163 |
-| 2025-03 | 2025-04–06 | Controls + 10 PCA | 32,278 | 0.01123 | 0.00528 | 0.4237 |
-| 2025-03 | 2025-04–06 | Controls + 64 PCA | 32,278 | 0.01032 | 0.00497 | 0.5140 |
-| 2025-03 | 2025-04–06 | Controls + random 64 | 32,278 | 0.01133 | 0.00542 | 0.4140 |
-| 2025-06 | 2025-07–11 | Controls | 53,567 | 0.00985 | 0.00522 | 0.4214 |
-| 2025-06 | 2025-07–11 | Controls + fund count | 53,567 | 0.00982 | 0.00519 | 0.4250 |
-| 2025-06 | 2025-07–11 | Controls + 10 PCA | 53,567 | 0.00979 | 0.00514 | 0.4284 |
-| 2025-06 | 2025-07–11 | Controls + 64 PCA | 53,567 | 0.00897 | 0.00481 | 0.5203 |
-| 2025-06 | 2025-07–11 | Controls + random 64 | 53,567 | 0.00985 | 0.00523 | 0.4206 |
+| 2024-12 | 2025-01–03 | Controls | 31,658 | 0.01257 | 0.00846 | -0.0569 |
+| 2024-12 | 2025-01–03 | Controls + fund count | 31,658 | 0.01255 | 0.00844 | -0.0535 |
+| 2024-12 | 2025-01–03 | Controls + 10 PCA | 31,658 | 0.01247 | 0.00831 | -0.0393 |
+| 2024-12 | 2025-01–03 | Controls + 64 PCA | 31,658 | 0.01180 | 0.00806 | 0.0698 |
+| 2024-12 | 2025-01–03 | Controls + random 64 | 31,658 | 0.01260 | 0.00849 | -0.0619 |
+| 2025-03 | 2025-04–06 | Controls | 32,322 | 0.01313 | 0.00830 | 0.2208 |
+| 2025-03 | 2025-04–06 | Controls + fund count | 32,322 | 0.01311 | 0.00827 | 0.2238 |
+| 2025-03 | 2025-04–06 | Controls + 10 PCA | 32,322 | 0.01303 | 0.00816 | 0.2330 |
+| 2025-03 | 2025-04–06 | Controls + 64 PCA | 32,322 | 0.01220 | 0.00780 | 0.3279 |
+| 2025-03 | 2025-04–06 | Controls + random 64 | 32,322 | 0.01316 | 0.00832 | 0.2180 |
+| 2025-06 | 2025-07–11 | Controls | 53,636 | 0.01276 | 0.00865 | 0.0375 |
+| 2025-06 | 2025-07–11 | Controls + fund count | 53,636 | 0.01273 | 0.00861 | 0.0418 |
+| 2025-06 | 2025-07–11 | Controls + 10 PCA | 53,636 | 0.01274 | 0.00856 | 0.0414 |
+| 2025-06 | 2025-07–11 | Controls + 64 PCA | 53,636 | 0.01176 | 0.00794 | 0.1833 |
+| 2025-06 | 2025-07–11 | Controls + random 64 | 53,636 | 0.01278 | 0.00867 | 0.0350 |
 
-The 64-component model beats the 10-component model and random placebo in all three chronological windows. However, the monthly grouped CV result is weaker and slightly worse than the placebo. These validation designs differ: CV fits PCA separately within each month, while each time split fits PCA once on stacked training-period issuer-month rows and projects the test period into that fixed basis. Treat the chronological result as promising but sensitive to the embedding construction and validation design, not as a settled general result. The analysis is in [04_pca_with_controls.ipynb](../../notebooks/04_pca_with_controls.ipynb).
+The 64-component model beats the 10-component and random-placebo models in all three windows. Its OOS R² is modest in the first and final windows, and monthly grouped CV does not show improvement. Treat this as a promising but validation-sensitive result, not a settled predictive finding. See [04_pca_with_controls.ipynb](../../notebooks/04_pca_with_controls.ipynb).
 
 ## Reproduce the basic match
 
@@ -130,3 +95,7 @@ python scripts/inspect_osbap.py
 ```
 
 Raw data is excluded from Git and must be obtained from the linked sources.
+
+## Next steps
+
+The extended public holdings panel is now in place and the existing ownership and PCA notebooks have been rerun. Next, implement the paper-style trained embedding as a cross-validated ridge-weighted combination of PCA components, then compare it on the same chronological splits and controls. Keep the 64-component result provisional until the trained embedding and robustness checks are complete.

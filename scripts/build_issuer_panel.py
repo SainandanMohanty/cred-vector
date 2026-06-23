@@ -28,7 +28,9 @@ def main():
 
     panel = pq.read_table(OSBAP, columns=["date", "cs", "issuer_cusip"]).to_pydict()
     spreads = defaultdict(list)
-    months = sorted({str(d)[:10] for d in panel["date"] if d and str(d)[:4] in {"2024", "2025"}})
+    # Use a consistent six-year OSBAP outcome window; earlier N-PORT filings
+    # remain available for the January 2020 as-of holdings snapshot.
+    months = sorted({str(d)[:10] for d in panel["date"] if d and str(d)[:4] >= "2020"})
     for date, issuer, spread in zip(panel["date"], panel["issuer_cusip"], panel["cs"]):
         if date and issuer and spread is not None:
             spreads[(str(date)[:10], str(issuer).strip())].append(float(spread))
