@@ -108,6 +108,19 @@ The ridge penalty selected was 10 in all three windows. The trained-embedding pr
 The reference paper additionally uses rating categories, distance to default, a market factor, and separate tests of spread changes and volatility. Those parts are not implemented here.
 
 
+## Market-factor spread-change benchmark
+
+This explanatory benchmark conditions on the realized monthly market-wide spread change, built as the lag-market-value-weighted mean of bond spread changes. It adds duration and the current binary investment-grade flag interacted with the market factor, then tests whether the trained embedding interaction adds explanatory power. It uses the same chronological windows and 637,571 matched bond pairs. The rating flag is coarse and should be replaced when detailed rating groups are available.
+
+| Training through | Test months | Controls OOS R² | + Trained embedding OOS R² | + Random 64 OOS R² |
+|---|---|---:|---:|---:|
+| 2024-12 | 2025-01–03 | -0.0824 | -0.0803 | -0.0930 |
+| 2025-03 | 2025-04–06 | -0.0164 | -0.0163 | -0.0219 |
+| 2025-06 | 2025-07–11 | -0.0008 | -0.0015 | -0.0104 |
+
+The trained embedding makes a tiny improvement in the first two windows and is slightly worse in the last. OOS R² is at or below zero in every case. These test-window scores are not directly comparable with the paper’s reported in-sample rating-group R²: this project uses future windows and a much coarser rating control. The market factor is observed contemporaneously, so this is not a forecast. See [06_market_factor_changes.ipynb](../../notebooks/06_market_factor_changes.ipynb).
+
+
 ## Monthly spread-change benchmark
 
 The next test uses each bond’s monthly change in `cs`, matched by CUSIP across adjacent months. It contains 637,571 consecutive-month pairs from February 2020 through November 2025. Inputs are measured in the prior month and include the prior spread, bond controls, and the trained embedding. PCA and level-spread ridge weights are fit using data through each split cutoff. Training scores are cross-fitted by issuer so each issuer’s level outcomes do not enter the weights used to create its own training features. The change regression uses ridge penalty 10, carried over from the earlier level benchmark and held fixed for all three models.
@@ -118,7 +131,8 @@ The next test uses each bond’s monthly change in `cs`, matched by CUSIP across
 | 2025-03 | 2025-04–06 | 30,706 | -0.0381 | -0.0344 | -0.0430 | 0.003732 → 0.003725 |
 | 2025-06 | 2025-07–11 | 50,790 | -0.0484 | -0.0434 | -0.0574 | 0.002669 → 0.002662 |
 
-The embedding makes small improvements over controls in all three windows. OOS R² is negative in every window, so none of these models beats the test-window mean-change benchmark. Treat this as weak evidence for predicting monthly changes, despite the placebo being slightly worse. This is a forecasting adaptation; the paper’s change benchmark explains market comovement using a contemporaneous market factor. See [06_spread_change_benchmark.ipynb](../../notebooks/06_spread_change_benchmark.ipynb).
+The embedding makes small improvements over controls in all three windows. OOS R² is negative in every window, so none of these models beats the test-window mean-change benchmark. Treat this as weak evidence for predicting monthly changes, despite the placebo being slightly worse. This is a forecasting adaptation; the paper’s change benchmark explains market comovement using a contemporaneous market factor. See [07_spread_change_forecast.ipynb](../../notebooks/07_spread_change_forecast.ipynb).
+
 
 ## Reproduce the basic match
 
@@ -132,4 +146,4 @@ Raw data is excluded from Git and must be obtained from the linked sources.
 
 ## Next steps
 
-The trained embedding is implemented and evaluated on the expanded panel. The monthly spread-change benchmark is complete and shows little predictive gain. Next, evaluate the trained embedding against spread volatility, then check stability across training windows and PCA dimensions.
+The trained embedding is implemented and evaluated on the expanded panel. The monthly spread-change benchmarks show little gain. Next, evaluate the trained embedding against spread volatility. Revisit the rating interactions when detailed rating groups are available, then check stability across windows and PCA dimensions.
