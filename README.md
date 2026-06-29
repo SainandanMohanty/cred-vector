@@ -4,12 +4,12 @@ Research pilot on whether institutional corporate-bond holdings add information 
 
 ## Current status
 
-The as-of panel now covers 71 months from January 2020 through November 2025. The trained embedding, a ridge-weighted combination of PCA scores, improves on controls and a random placebo in all three chronological tests. Monthly grouped cross-validation remains less favorable. The results and validation limits are summarized in the [feasibility report](reports/data_feasibility/us_data_feasibility.md).
+The as-of panel now covers 71 months from January 2020 through November 2025. The trained embedding improves spread-level fit across the three chronological tests. Its forward test for monthly spread changes shows only small gains over controls, with negative OOS R² in all windows. Results and limitations are summarized in the [feasibility report](reports/data_feasibility/us_data_feasibility.md).
 
 ## Next steps
 
-1. Extend the benchmark to monthly changes in credit spreads, following the paper’s next outcome test.
-2. Check how stable the trained embedding is across training windows and component counts.
+1. Evaluate the embedding against the paper’s spread-volatility benchmark.
+2. Check how stable the results are across training windows and component counts.
 
 ## Data
 
@@ -35,4 +35,5 @@ Then open and run the notebooks in order:
 - [`03_pca_embedding_pilot.ipynb`](notebooks/03_pca_embedding_pilot.ipynb): compare up to ten PCA components with the fund-count baseline across the available months.
 - [`04_pca_with_controls.ipynb`](notebooks/04_pca_with_controls.ipynb): compare bond-level spread models with conventional controls and issuer PCA scores, using issuer-grouped folds.
 - [`05_trained_embedding.ipynb`](notebooks/05_trained_embedding.ipynb): extract and evaluate the ridge-weighted PCA score on the same chronological holdouts.
+- [`06_spread_change_benchmark.ipynb`](notebooks/06_spread_change_benchmark.ipynb): test whether the trained score predicts next-month spread changes.
 
