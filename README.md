@@ -4,11 +4,11 @@ Research pilot on whether institutional corporate-bond holdings add information 
 
 ## Current status
 
-The as-of panel now covers 71 months from January 2020 through November 2025. The trained embedding improves spread-level fit across the three chronological tests. The monthly spread-change tests show only small gains over controls; OOS R² remains negative, even when conditioning on the realized market factor. Results and limitations are summarized in the [feasibility report](reports/data_feasibility/us_data_feasibility.md).
+The as-of panel now covers 71 months from January 2020 through November 2025. The trained embedding improves spread-level fit across the three chronological tests. The monthly spread-change tests show only small gains over controls. The volatility test also finds very small incremental improvement, with the random placebo near the controls baseline. Results and limitations are summarized in the [feasibility report](reports/data_feasibility/us_data_feasibility.md).
 
 ## Next steps
 
-1. Evaluate the embedding against the paper’s spread-volatility benchmark.
+1. Rerun the factor and volatility benchmarks when granular rating groups are available.
 2. Check how stable the results are across training windows and component counts.
 
 ## Data
@@ -37,4 +37,5 @@ Then open and run the notebooks in order:
 - [`05_trained_embedding.ipynb`](notebooks/05_trained_embedding.ipynb): extract and evaluate the ridge-weighted PCA score on the same chronological holdouts.
 - [`06_market_factor_changes.ipynb`](notebooks/06_market_factor_changes.ipynb): test whether the trained score explains spread changes conditional on the realized market factor.
 - [`07_spread_change_forecast.ipynb`](notebooks/07_spread_change_forecast.ipynb): test whether the trained score predicts next-month spread changes.
+- [`08_spread_volatility_benchmark.ipynb`](notebooks/08_spread_volatility_benchmark.ipynb): test whether the trained score explains next-month spread volatility.
 
