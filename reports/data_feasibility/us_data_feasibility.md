@@ -86,6 +86,27 @@ Each chronological split fits one PCA basis on training-period holdings and proj
 
 The 64-component model beats the 10-component and random-placebo models in all three windows. Its OOS R² is modest in the first and final windows, and monthly grouped CV does not show improvement. Treat this as a promising but validation-sensitive result, not a settled predictive finding. See [04_pca_with_controls.ipynb](../../notebooks/04_pca_with_controls.ipynb).
 
+
+## Trained embedding
+
+The [reference paper](https://economics.princeton.edu/working-papers/upgrading-credit-pricing-and-risk-assessment-through-embeddings/) defines the trained embedding as the ridge-weighted linear combination of PCA firm scores that best explains credit spreads. In this project, the 64-component regression already learns those weights; notebook 05 exposes their PCA contribution as one scalar score. The ridge penalty is selected using three-fold cross-validation grouped by issuer on each training window, then applied to the held-out months. This is a chronological predictive adaptation, not the paper’s exact cross-sectional factor specification.
+
+| Training through | Test months | Model | Test bond-months | RMSE | MAE | OOS R² |
+|---|---|---|---:|---:|---:|---:|
+| 2024-12 | 2025-01–03 | Controls | 31,658 | 0.01258 | 0.00846 | -0.0573 |
+| 2024-12 | 2025-01–03 | Controls + trained embedding | 31,658 | 0.01180 | 0.00806 | 0.0693 |
+| 2024-12 | 2025-01–03 | Controls + random 64 | 31,658 | 0.01261 | 0.00849 | -0.0624 |
+| 2025-03 | 2025-04–06 | Controls | 32,322 | 0.01313 | 0.00830 | 0.2206 |
+| 2025-03 | 2025-04–06 | Controls + trained embedding | 32,322 | 0.01220 | 0.00780 | 0.3277 |
+| 2025-03 | 2025-04–06 | Controls + random 64 | 32,322 | 0.01316 | 0.00832 | 0.2178 |
+| 2025-06 | 2025-07–11 | Controls | 53,636 | 0.01277 | 0.00865 | 0.0372 |
+| 2025-06 | 2025-07–11 | Controls + trained embedding | 53,636 | 0.01176 | 0.00794 | 0.1831 |
+| 2025-06 | 2025-07–11 | Controls + random 64 | 53,636 | 0.01278 | 0.00867 | 0.0348 |
+
+The ridge penalty selected was 10 in all three windows. The trained-embedding predictions are, by construction, exactly the joint controls-plus-64-PCA ridge predictions: the score is the PCA portion of that fitted model. The score therefore gives a compact representation of the model, not a distinct source of predictive improvement over the 64-component regression. Results and code are in [05_trained_embedding.ipynb](../../notebooks/05_trained_embedding.ipynb).
+
+The reference paper additionally uses rating categories, distance to default, a market factor, and separate tests of spread changes and volatility. Those parts are not implemented here.
+
 ## Reproduce the basic match
 
 With `pyarrow` installed in the project environment:
@@ -98,4 +119,4 @@ Raw data is excluded from Git and must be obtained from the linked sources.
 
 ## Next steps
 
-The extended public holdings panel is now in place and the existing ownership and PCA notebooks have been rerun. Next, implement the paper-style trained embedding as a cross-validated ridge-weighted combination of PCA components, then compare it on the same chronological splits and controls. Keep the 64-component result provisional until the trained embedding and robustness checks are complete.
+The trained embedding is implemented and evaluated on the expanded panel. The next benchmark is monthly changes in credit spreads, followed by checks across training windows and PCA dimensions. Treat the current level-spread result as provisional.

@@ -4,12 +4,12 @@ Research pilot on whether institutional corporate-bond holdings add information 
 
 ## Current status
 
-The as-of panel now covers 71 months from January 2020 through November 2025. In chronological tests, 64 PCA components outperform ten components and a 64-feature random placebo, while monthly grouped cross-validation is less favorable. The expanded results and validation limits are summarized in the [feasibility report](reports/data_feasibility/us_data_feasibility.md).
+The as-of panel now covers 71 months from January 2020 through November 2025. The trained embedding, a ridge-weighted combination of PCA scores, improves on controls and a random placebo in all three chronological tests. Monthly grouped cross-validation remains less favorable. The results and validation limits are summarized in the [feasibility report](reports/data_feasibility/us_data_feasibility.md).
 
 ## Next steps
 
-1. Implement the paper-style trained embedding: a cross-validated ridge-weighted combination of PCA components.
-2. Compare it with the existing PCA, placebo, and control models on the same chronological splits.
+1. Extend the benchmark to monthly changes in credit spreads, following the paper’s next outcome test.
+2. Check how stable the trained embedding is across training windows and component counts.
 
 ## Data
 
@@ -34,4 +34,5 @@ Then open and run the notebooks in order:
 - [`02_holdings_matrix_diagnostic.ipynb`](notebooks/02_holdings_matrix_diagnostic.ipynb): inspect monthly fund-by-issuer coverage and sparsity.
 - [`03_pca_embedding_pilot.ipynb`](notebooks/03_pca_embedding_pilot.ipynb): compare up to ten PCA components with the fund-count baseline across the available months.
 - [`04_pca_with_controls.ipynb`](notebooks/04_pca_with_controls.ipynb): compare bond-level spread models with conventional controls and issuer PCA scores, using issuer-grouped folds.
+- [`05_trained_embedding.ipynb`](notebooks/05_trained_embedding.ipynb): extract and evaluate the ridge-weighted PCA score on the same chronological holdouts.
 
